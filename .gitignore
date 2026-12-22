@@ -1,0 +1,23 @@
+# local secrets / machine config
+.env
+.env.*
+!.env.example
+config/summary.json
+config/*.local.json
+
+# local state: database, WAL, audit, backups, logs
+data/*.db
+data/*.db-*
+data/audit.log
+data/backups/
+data/sync/
+app/logs/
+*.log
+
+# personal screenshots/mockups (may contain real session titles)
+mockups/
+
+# dependencies / tooling
+node_modules/
+.DS_Store
+Thumbs.db

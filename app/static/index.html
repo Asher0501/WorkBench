@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench · 事项日历</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><div class="logo">00</div><div><h1>Workbench</h1><p>工作记录 · 月 / 周</p></div></div>
+    <div class="modes" id="modes"><button type="button" data-mode="month" class="active">月</button><button type="button" data-mode="week">周</button></div>
+  </div>
+</header>
+<main>
+  <section class="toolbar">
+    <div class="nav">
+      <button class="btn" type="button" id="prev">←</button>
+      <h2 id="title">加载中…</h2>
+      <button class="btn" type="button" id="next">→</button>
+      <button class="btn ghost" type="button" id="today">今天</button>
+    </div>
+    <button class="btn primary" type="button" id="add-item">＋ 添加事项</button>
+    <button class="btn" type="button" id="summary-generate">从会话生成总结</button>
+    <button class="btn" type="button" id="sync-open">同步 DB</button>
+    <button class="btn" type="button" id="load-db-open">加载 DB</button>
+    <div class="search"><input id="keyword" type="search" placeholder="关键字过滤事项" autocomplete="off"><button class="clear" id="clear" type="button" title="清空" style="display:none">×</button></div>
+    <span class="count" id="count"></span>
+  </section>
+  <div class="legend">
+    <span class="entry"><i class="shape todo"></i>待办：虚线胶囊 + 复选框</span>
+    <span class="entry"><i class="shape doing"></i>进行中：实线卡片 + 项目色条</span>
+    <span class="entry"><i class="shape done"></i>已完成：灰底勾选条</span>
+  </div>
+  <section class="content" id="content"><div class="loading">加载中…</div></section>
+</main>
+<footer>数据源：00_Workbench/data/workbench.db · 点击事项看详情 · 右键日期添加 · 右键事项修改/删除</footer>
+
+<div class="overlay" id="detail-overlay">
+  <div class="detail" role="dialog" aria-modal="true">
+    <div class="detail-head">
+      <div>
+        <div class="detail-date" id="detail-date"></div>
+        <div class="field-label">简述</div>
+        <h2 class="detail-title" id="detail-title"></h2>
+        <div class="detail-meta" id="detail-meta"></div>
+      </div>
+      <button class="close" id="detail-close" type="button">×</button>
+    </div>
+    <div class="detail-body">
+      <div class="section"><h3>详情</h3><p class="summary" id="detail-detail"></p></div>
+      <div class="section"><h3>备注</h3><p class="summary" id="detail-note"></p></div>
+    </div>
+    <div class="detail-foot"><span id="detail-foot-note"></span><button class="btn" type="button" id="detail-close-2">关闭</button></div>
+  </div>
+</div>
+
+<div class="ctx" id="date-menu"><div class="ctx-head" id="date-menu-head"></div><button class="ctx-item" type="button" id="date-menu-add">＋&nbsp; 添加事项</button></div>
+<div class="ctx" id="item-menu"><div class="ctx-head" id="item-menu-head"></div><button class="ctx-item" type="button" id="item-menu-edit">✎&nbsp; 修改该事项</button><button class="ctx-item danger" type="button" id="item-menu-delete">🗑&nbsp; 删除该事项</button></div>
+
+<dialog id="sessions-dialog">
+  <div class="dialog-head"><h3 id="sessions-title">选择要总结的会话</h3><button class="icon-btn" type="button" id="sessions-close">×</button></div>
+  <div class="sessions-summary" id="sessions-summary">尚未选择日期</div>
+  <div class="sessions-filter">
+    <label><input type="checkbox" id="sessions-select-all"> 全选</label>
+    <label id="sessions-only-updated-label"><input type="checkbox" id="sessions-only-updated"> 只看有更新</label>
+    <span id="sessions-count"></span>
+  </div>
+  <div class="sessions-list" id="sessions-list"></div>
+  <div class="dialog-actions">
+    <button class="btn" type="button" id="sessions-back">改日期</button>
+    <button class="btn" type="button" id="sessions-close-2">关闭</button>
+    <button class="btn primary" type="button" id="sessions-summarize" disabled>开始总结</button>
+  </div>
+</dialog>
+
+<dialog id="dates-dialog">
+  <div class="dialog-head"><h3 id="dates-title">选择要总结的日期</h3><button class="icon-btn" type="button" id="dates-close">×</button></div>
+  <div class="dates-summary" id="dates-summary"></div>
+  <div class="dates-toolbar">
+    <label><input type="checkbox" id="dates-select-all"> 全选</label>
+    <button class="btn" type="button" id="dates-default">恢复默认</button>
+    <label class="dates-mode"><input type="checkbox" id="dates-full"> 全量重算所选日期</label>
+    <span id="dates-count" class="dates-count"></span>
+  </div>
+  <div class="dates-list" id="dates-list"></div>
+  <div class="dialog-actions">
+    <button class="btn" type="button" id="dates-cancel">取消</button>
+    <button class="btn primary" type="button" id="dates-start" disabled>下一步：选择会话</button>
+  </div>
+</dialog>
+
+<dialog id="summary-dialog">
+  <div class="dialog-head"><h3>会话总结</h3><button class="icon-btn" type="button" id="summary-close">×</button></div>
+  <div class="summary-meta" id="summary-meta"></div>
+  <div class="summary-dates" id="summary-dates"></div>
+  <div class="summary-days-list" id="summary-days"></div>
+  <pre class="summary-text" id="summary-text"></pre>
+  <div class="dialog-actions">
+    <button class="btn" type="button" id="summary-copy">复制总结</button>
+    <button class="btn" type="button" id="summary-close-2">关闭</button>
+    <button class="btn primary" type="button" id="summary-plan">生成变更</button>
+  </div>
+</dialog>
+
+<dialog id="day-summary-dialog">
+  <div class="dialog-head"><h3 id="day-summary-title">每日总结</h3><button class="icon-btn" type="button" id="day-summary-close">×</button></div>
+  <div class="day-summary-entries" id="day-summary-entries"></div>
+  <div class="dialog-actions">
+    <button class="btn" type="button" id="day-summary-copy">复制</button>
+    <button class="btn" type="button" id="day-summary-close-2">关闭</button>
+  </div>
+</dialog>
+
+<dialog id="plan-dialog">
+  <div class="dialog-head">
+    <h3>变更提案</h3>
+    <button class="icon-btn" type="button" id="plan-close">×</button>
+  </div>
+  <div class="plan-meta" id="plan-meta"></div>
+  <div class="plan-brief" id="plan-brief"></div>
+  <div class="plan-banner"><b>确认后才执行。</b> 字段可以直接改；删除操作默认不勾选，应用时还会再确认一次。整批失败会回滚。</div>
+  <div class="plan-list" id="plan-list"></div>
+  <div class="plan-foot">
+    <span id="plan-selected">已选 0 条</span>
+    <div class="dialog-actions" style="padding:0;border:0;background:transparent">
+      <button class="btn" type="button" id="plan-cancel">取消</button>
+      <button class="btn primary" type="button" id="plan-apply" disabled>应用选中</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="form-dialog">
+  <form id="item-form">
+    <div class="dialog-head"><h3 id="form-title">添加事项</h3><button class="icon-btn" type="button" id="form-close">×</button></div>
+    <div class="dialog-body">
+      <div class="form-row">
+        <label class="field">状态<select id="form-status"><option value="待办">待办</option><option value="进行中">进行中</option><option value="已完成">已完成</option></select></label>
+        <label class="field">日期<input id="form-date" type="date" required></label>
+      </div>
+      <label class="field">项目<select id="form-project"><option value="">不指定</option></select></label>
+      <label class="field">简述<input id="form-summary" type="text" maxlength="2000" required placeholder="一句话说明"></label>
+      <label class="field">详情<textarea id="form-detail" rows="4" maxlength="10000" placeholder="完整描述"></textarea></label>
+      <label class="field">备注<textarea id="form-note" rows="2" maxlength="5000" placeholder="补充说明 / 证据位置"></textarea></label>
+      <p class="dialog-error" id="form-error"></p>
+    </div>
+    <div class="dialog-actions"><button class="btn" type="button" id="form-cancel">取消</button><button class="btn primary" type="submit" id="form-submit">保存</button></div>
+  </form>
+</dialog>
+
+<dialog id="sync-dialog">
+  <div class="dialog-head"><h3>同步 DB（合并）</h3><button class="icon-btn" type="button" id="sync-close">×</button></div>
+  <div class="sync-status" id="sync-status"></div>
+  <div class="sync-panel" id="sync-import-panel">
+    <p>从另一份 <code>.db</code> 或 JSON 快照加载并合并到本机。<strong>本机独有的记录保持不动</strong>；两边都改/删同一记录时按下方策略处理。</p>
+    <div class="sync-actions">
+      <input type="file" id="sync-file" accept=".json,.db,.sqlite,.sqlite3,application/json,application/vnd.sqlite3">
+      <label class="sync-policy">冲突处理
+        <select id="sync-policy">
+          <option value="local">保留本机（默认）</option>
+          <option value="incoming">采用导入</option>
+        </select>
+      </label>
+      <button class="btn" type="button" id="sync-preflight" disabled>预检</button>
+      <button class="btn primary" type="button" id="sync-apply" disabled>执行合并</button>
+    </div>
+    <div class="sync-hint" id="sync-file-name"></div>
+    <div class="sync-report" id="sync-report"></div>
+    <div class="sync-conflicts" id="sync-conflicts"></div>
+  </div>
+  <div class="sync-panel" id="sync-export-panel">
+    <p>导出本机全量快照（JSON）。也可以直接把本机 <code>data/workbench.db</code> 交给另一台机器加载。</p>
+    <div class="sync-actions"><button class="btn" type="button" id="sync-export">导出快照</button></div>
+    <div class="sync-hint" id="sync-export-result"></div>
+  </div>
+  <div class="dialog-actions"><button class="btn" type="button" id="sync-close-2">关闭</button></div>
+</dialog>
+
+<dialog id="load-db-dialog">
+  <div class="dialog-head"><h3>加载 DB（完全替换）</h3><button class="icon-btn" type="button" id="load-db-close">×</button></div>
+  <div class="sync-panel">
+    <p><strong>完全采用所选 DB</strong>：本机现有事项、每日总结、项目、同步基线/历史都会被该 DB 的内容替换。操作前会自动备份当前 DB。</p>
+    <p class="sync-hint">如果只是想合并两份数据，请使用「同步 DB」。加载后会本机生成新的 device_id，之后仍可继续从来源 DB 同步。</p>
+    <div class="sync-actions">
+      <input type="file" id="load-db-file" accept=".db,.sqlite,.sqlite3,application/vnd.sqlite3">
+      <button class="btn primary" type="button" id="load-db-apply" disabled>加载并替换</button>
+    </div>
+    <div class="sync-hint" id="load-db-name"></div>
+    <div class="sync-error" id="load-db-error" hidden></div>
+  </div>
+  <div class="dialog-actions"><button class="btn" type="button" id="load-db-close-2">取消</button></div>
+</dialog>
+
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
