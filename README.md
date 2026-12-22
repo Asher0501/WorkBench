@@ -1,24 +1,58 @@
-# 00_Workbench — 极简事项日历
+# WorkBench — 极简事项日历
 
-> **v1.0.0** · **SQLite 是唯一事实源；前端是一份最小 Web 日历；`items` 一套模型；CLI 和 HTTP 共用同一个 store。**
+> **v1.0.1** · **SQLite 是唯一事实源；前端是一份最小 Web 日历；`items` 一套模型；CLI 和 HTTP 共用同一个 store。**
+
+本地单进程的个人工作记录工具：月/周日历管理事项，可从 DSH 会话生成每日总结，支持在多台机器之间合并或加载数据库。零 npm 依赖，只需要 Node 24+。
+
+## 功能一览
+
+| 模块 | 能做什么 |
+|---|---|
+| 日历 | 月/周视图，事项三种状态形状，关键字过滤，点击详情，右键添加/修改/删除 |
+| 每日总结 | 日历上有总结的日期显示「总结」标签，点击查看/复制 |
+| 会话总结 | 从 DSH 会话按日期/工作区生成总结；后台任务、进度、取消 |
+| 总结转变更 | AI 根据总结生成新增/修改/删除提案，人工编辑勾选后应用 |
+| 同步 DB | 从另一份 `.db` 或 JSON 快照合并；冲突可选保留本机或采用导入 |
+| 加载 DB | 完全替换为所选 `.db`，自动备份 |
+| 工具 | `doctor` / `backup` / `restore` / `sync:*` CLI |
+
+## 工作区根目录
+
+会话扫描只看**一个根目录**下的项目，不再写死。默认是 Workbench 同级的 `workspace/`：
+
+```text
+Documents/
+├── WorkBench/          # 本仓库
+└── workspace/          # 默认工作区根目录
+    ├── project-a/
+    └── project-b/
+```
+
+三种修改方式，优先级从高到低：
+
+1. 环境变量 `WORKBENCH_PROJECT_ROOT=/path/to/your/projects`
+2. `.env` 里的 `WORKBENCH_PROJECT_ROOT=./my-projects`（相对路径按 Workbench 目录解析）
+3. 不设置 → 使用 `../workspace`
+
+会话的 `project_id` 是工作区根目录下的**一级子目录名**；没有子目录时用根目录名作为工作区名。`npm run doctor` 会打印当前生效的根目录和可总结会话数。
 
 ## 记录范围
 
-- **只记录 `01_Project/` 下的项目工作**：当前 `01_3d-bbs`、`02_fastRua`。
-- **不记录**：`00_Workbench`（工具自身）、`03_Agent`、个人事务。
+- 只记录**工作区根目录**下的项目工作。
+- Workbench 自身不记录。
 
 ## 启动
 
 已安装 Node 24+ 后，在本目录执行：
 
 ```bash
-cd 00_Workbench
+cd WorkBench
 npm start
 ```
 
 打开 `http://127.0.0.1:8765`。停止按 `Ctrl+C`。
 
-Windows 也可以双击 **`app/start.cmd`**（后台启动 + 打开浏览器；`stop.cmd` 停止；日志在 `app/logs/`）。
+Windows 也可以双击 **`app/start.cmd`**（后台启动 + 打开浏览器；`stop.cmd` 停止；日志在 `app/logs/`）。macOS / Linux 直接 `npm start`。
 
 > 公开仓库只包含代码/模板/文档；个人数据文件（DB、`.env`、`config/summary.json`、备份、截图）已被 `.gitignore` 排除，见下方“公开仓库与数据迁移”。
 
@@ -30,7 +64,7 @@ Windows 也可以双击 **`app/start.cmd`**（后台启动 + 打开浏览器；`
 2. 新机器 clone 仓库后执行：
 
 ```bash
-cd 00_Workbench
+cd WorkBench
 cp .env.example .env                 # 可选：只有要用 API 总结时才需要 Key
 npm run restore -- path/to/workbench-xxxx.db
 npm run doctor
@@ -48,7 +82,7 @@ npm start
 | `data/workbench.db` | 否 | `npm run backup` / `npm run restore` |
 | `.env` | 否 | 复制并填 API Key |
 | `config/summary.json` | 否 | 复制 `config/summary.example.json` 后按需修改 |
-| `~/.dsh`、`01_Project/` | 否 | 只有需要“会话”功能时才需要同步 |
+| `~/.dsh`、工作区根目录 | 否 | 只有需要“会话”功能时才需要同步 |
 | `data/backups/`、`data/sync/`、`data/audit.log`、`mockups/` | 否 | 私有数据，不要提交 |
 
 > **从 GitHub 克隆时**：仓库默认不包含 `.env`、`config/summary.json` 和 `data/*.db`。按上面「新机器初始化」复制 `.env.example`，并按需复制 `config/summary.example.json`；有现成 DB 时用「加载 DB」或 `npm run restore`。
@@ -174,23 +208,31 @@ npm run sync:import -- other.db --prefer-incoming  # 冲突采用导入
 
 ## CLI 命令
 
-```powershell
-# 新增
-node 00_Workbench/tools/items.mjs add --date 2026-12-15 `
-  --summary "补性能对比表" --detail "补齐手机 vs 桌面口径" --note "证据在 07_results" --status 待办
+在 WorkBench 目录下执行（`items.mjs` 与 HTTP 共用同一套校验）：
 
-# 查询（默认当前月，可指定范围）
-node 00_Workbench/tools/items.mjs list --from 2026-12-01 --to 2026-12-31
-node 00_Workbench/tools/items.mjs list --status 待办 --q 汇报
+```bash
+# 新增
+node tools/items.mjs add --date 2026-12-15 \
+  --summary "补性能对比表" --detail "补齐手机 vs 桌面口径" --note "证据在 results/" --status 待办
+
+# 查询（默认当前月，可指定范围 / 状态 / 关键字）
+node tools/items.mjs list --from 2026-12-01 --to 2026-12-31
+node tools/items.mjs list --status 待办 --q 对比
 
 # 单条
-node 00_Workbench/tools/items.mjs show --id 1
+node tools/items.mjs show --id 1
 
 # 修改（只传要改的字段）
-node 00_Workbench/tools/items.mjs update --id 1 --status 进行中 --detail "已补一半"
+node tools/items.mjs update --id 1 --status 进行中 --detail "已补一半"
 
 # 删除（必须 --confirm）
-node 00_Workbench/tools/items.mjs delete --id 1 --confirm
+node tools/items.mjs delete --id 1 --confirm
+
+# 环境 / 备份 / 恢复 / 同步
+npm run doctor
+npm run backup
+npm run restore -- path/to/workbench-xxxx.db
+npm run sync:status
 ```
 
 ## HTTP 接口
@@ -203,7 +245,7 @@ node 00_Workbench/tools/items.mjs delete --id 1 --confirm
 | `PATCH` | `/api/items/:id` | 修改 |
 | `DELETE` | `/api/items/:id?confirm=1` | 删除；必须带 `confirm=1` |
 | `GET` | `/api/projects` | 项目与配色 |
-| `POST` | `/api/sessions/check` | 扫描 `01_Project` 下 DSH 会话，返回是否有更新；默认更新“上次检查时间” |
+| `POST` | `/api/sessions/check` | 扫描工作区根目录下的 DSH 会话，返回是否有更新；默认更新“上次检查时间” |
 | `GET` | `/api/sessions/summary-config` | 当前总结引擎配置（不返回密钥） |
 | `GET` | `/api/sessions/summary-text?ids=a,b` | 读取已保存的每日总结并拼成 canonical 文本（复制用） |
 | `GET` | `/api/sessions/dates?ids=a,b` | 列出所选会话的日期、消息数、已总结状态和默认增量勾选 |
@@ -227,7 +269,7 @@ node 00_Workbench/tools/items.mjs delete --id 1 --confirm
 ```json
 {
   "date": "2026-12-15",
-  "project_id": "01_3d-bbs",
+  "project_id": "project-a",
   "summary": "补性能对比表",
   "detail": "补齐手机 vs 桌面口径",
   "note": "证据在 07_results",
@@ -247,7 +289,7 @@ node 00_Workbench/tools/items.mjs delete --id 1 --confirm
 ~/.dsh/sessions/.../session.v4.jsonl.zstd（只取文件时间）
 ```
 
-- 只列 `01_Project` 下的会话
+- 只列工作区根目录下的会话（默认 `../workspace`，可用 `WORKBENCH_PROJECT_ROOT` 覆盖）
 - 隐藏归档会话
 - 判断“有更新”：`updated_at > 上次检查时间`
 - 第一次检查全部算新发现；之后只标上次检查后有变化的
@@ -274,7 +316,7 @@ node 00_Workbench/tools/items.mjs delete --id 1 --confirm
 
 2. **每日总结粒度**
    - 一天下**每个工作区一条合并总结**（不是每个会话一条）
-   - 例如 12-16 的 01_3d-bbs 下多个会话合并成一条；02_fastRua 单独一条
+   - 例如 12-16 的 project-a 下多个会话合并成一条；project-b 单独一条
 
 3. **编辑每日总结**
    - 每条可改：展示日期、总结内容
@@ -298,8 +340,8 @@ node 00_Workbench/tools/items.mjs delete --id 1 --confirm
 
 ```text
 2026-12-16
-  01_3d-bbs        [展示日期可改] [总结内容可改] [保存]
-  02_fastRua       [展示日期可改] [总结内容可改] [保存]
+  project-a        [展示日期可改] [总结内容可改] [保存]
+  project-b        [展示日期可改] [总结内容可改] [保存]
 2026-12-17
   ...
 ```
@@ -349,7 +391,7 @@ node 00_Workbench/tools/items.mjs delete --id 1 --confirm
 {
   "provider": "api",
   "system": "你是工作记录助手，只基于提供的会话内容总结。",
-  "context": "这些会话来自 01_Project，用于工作记录与周复盘。",
+  "context": "这些会话来自配置的工作区根目录，用于工作记录与周复盘。",
   "plan_prompt": "把总结转成 CRUD JSON 提案；create 日期必须来自会话活跃日期或已编辑的展示日期。",
   "day_prompt": "按本地日期分组；每个日期单独输出，只总结新增并合并当日累计总结。",
   "max_chars_per_day": 4000,
@@ -372,14 +414,15 @@ node 00_Workbench/tools/items.mjs delete --id 1 --confirm
 - `provider`: `cli`（本机 Claude CLI）、`api`（OpenAI 兼容接口，如 DeepSeek）、`none`（禁用）
 - `cli.command` 不填时按平台用 `claude.cmd`（Windows）或 `claude`（macOS/Linux）；可显式覆盖
 - `context` / `system` / `day_prompt` / `plan_prompt`：自定义上下文和总结/提案要求，会随选中的会话一起发送
+- `project_labels`：项目短标签覆盖表，例如 `{ "my-project": "MyProj" }`；不配置时短标签取项目 id 去掉数字前缀
 - 发送前会移除 DSH 注入的 `<system-reminder>` 块，避免把工作区指令当成用户内容
 - API Key **不写进配置文件**，从 `api_key_env` 指定的环境变量读取
-- 推荐把 [.env.example](.env.example) 复制为 `00_Workbench/.env`，写入：
+- 推荐把 [.env.example](.env.example) 复制为 `.env`，写入：
   ```text
   DEEPSEEK_API_KEY=sk-...
   ```
   `.env` 只在本地读取；改完保存后直接重试，不用重启 Workbench
-- 路径类变量也可以写进 `.env`：`DSH_HOME`、`WORKBENCH_PROJECT_ROOT`、`WORKBENCH_DB`、`WORKBENCH_SUMMARY_CONFIG`、`WORKBENCH_PORT`（相对路径按 `00_Workbench` 解析）；shell 里显式设置的变量优先
+- 路径类变量也可以写进 `.env`：`DSH_HOME`、`WORKBENCH_PROJECT_ROOT`、`WORKBENCH_DB`、`WORKBENCH_SUMMARY_CONFIG`、`WORKBENCH_PORT`（相对路径按 WorkBench 目录解析）；shell 里显式设置的变量优先
 - 没有本地 `config/summary.json` 时，会自动回退到 `config/summary.example.json`
 - 也可以设置系统环境变量 `DEEPSEEK_API_KEY` 后重启服务
 - 「从会话生成总结」→ 选日期 → 选会话 →「开始总结」；开始前会把选中日期/会话的截取内容发给总结引擎
@@ -406,7 +449,7 @@ AI 不会直接写数据库；所有变更必须经过预览和勾选确认。
 ## 代码结构
 
 ```text
-00_Workbench/
+WorkBench/
 ├── app/
 │   ├── serve.mjs              # 组装：HTTP server + 路由 + 静态资源
 │   ├── http/
@@ -435,7 +478,7 @@ AI 不会直接写数据库；所有变更必须经过预览和勾选确认。
 │   └── logs/
 ├── tools/
 │   ├── db.mjs                 # SQLite 连接 + 核心 schema + migrations（会先加载 .env）
-│   ├── paths.mjs              # 路径/目录解析（相对 00_Workbench）
+│   ├── paths.mjs              # 路径/目录解析（相对 WorkBench）
 │   ├── dotenv.mjs             # .env 解析
 │   ├── env.mjs                # API Key 热读取
 │   ├── doctor.mjs             # 本机环境检查（Node/DB/配置/DSH）
@@ -509,7 +552,7 @@ AI 不会直接写数据库；所有变更必须经过预览和勾选确认。
 ### 测试
 
 ```bash
-cd 00_Workbench
+cd WorkBench
 npm test
 ```
 
@@ -542,7 +585,7 @@ HTTP 测试会起一个临时端口的服务 + 临时 DB，不会碰真实 `data
 **新机器初始化：**
 
 ```bash
-cd 00_Workbench
+cd WorkBench
 cp .env.example .env                         # 只有用 API/CLI 总结时需要 Key
 cp config/summary.example.json config/summary.json   # 可选；不复制会自动用 example
 npm run doctor
@@ -565,7 +608,7 @@ npm start
 - `restore` 会先检查服务是否在运行；运行中会拒绝恢复；并在替换前把当前 DB 另存
 - 只复制 `workbench.db` 也可以，但应先停服务并确认不依赖 `-wal`；推荐用 backup/restore
 - 没有 DSH 时：事项与日历总结标记正常；「从会话生成总结」与生成变更不可用
-- 如果以后在新机器也接入 DSH：同步/安装 `~/.dsh` 与 `01_Project`，必要时在 `.env` 设置 `DSH_HOME`、`WORKBENCH_PROJECT_ROOT`；`npm run doctor` 会检查会话数量与项目路径
+- 如果以后在新机器也接入 DSH：同步/安装 `~/.dsh` 与工作区根目录，必要时在 `.env` 设置 `DSH_HOME`、`WORKBENCH_PROJECT_ROOT`；`npm run doctor` 会检查会话数量与工作区根目录
 
 ## 安全边界
 

@@ -9,6 +9,7 @@ import { loadEnv } from './env.mjs'
 import { loadConfig } from './summary/config.mjs'
 import { scanProjectSessions } from './sessions-store.mjs'
 import { syncStatus } from './sync/store.mjs'
+import { projectRoot } from './paths.mjs'
 import { DSH_ROOT, WORKSPACE_FILE } from './dsh-store.mjs'
 
 const checks = []
@@ -19,6 +20,7 @@ function add(level, label, detail) {
 const [major] = process.versions.node.split('.').map(Number)
 add(major >= 24 ? 'ok' : 'fail', 'Node', `${process.versions.node}（需要 >=24，node:sqlite / zstd）`)
 add('info', '仓库目录', WORKBENCH_ROOT)
+add('info', '工作区根目录', `${projectRoot()}（会话扫描范围；用 WORKBENCH_PROJECT_ROOT 修改）`)
 add('info', 'DB 路径', DB_PATH)
 
 try {
@@ -54,12 +56,11 @@ if (existsSync(DSH_ROOT) && existsSync(WORKSPACE_FILE)) {
   try { sessions = scanProjectSessions() } catch (error) { add('warn', 'DSH', error.message) }
   add('ok', 'DSH', `${DSH_ROOT}；可总结会话 ${sessions.length} 个`)
   if (!sessions.length) {
-    add('warn', '会话', '当前没有可总结会话；DB-only 模式仍可使用事项和每日总结')
+    add('warn', '会话', `当前没有可总结会话；工作区根目录 ${projectRoot()}（可用 WORKBENCH_PROJECT_ROOT 修改）；DB-only 模式仍可使用事项和每日总结`)
   }
 } else {
   add('warn', 'DSH', `未找到 ${DSH_ROOT}/storages/workspace.json；会话不可用，但事项与每日总结仍可使用`)
-  add('info', 'DSH 配置', '如需会话功能：安装 DSH，或设置 DSH_HOME / WORKBENCH_PROJECT_ROOT')
-}
+  add('info', 'DSH 配置', '如需会话功能：安装 DSH，或设置 DSH_HOME / WORKBENCH_PROJECT_ROOT')}
 
 const hasFail = checks.some((check) => check.level === 'fail')
 for (const check of checks) {

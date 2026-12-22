@@ -30,7 +30,7 @@ test('editing day summary changes display date/content but keeps source date', (
   const id = insertEntry({
     sourceDate: '2026-12-01',
     displayDate: '2026-12-01',
-    workspace: '01_3d-bbs',
+    workspace: 'project-a',
     summary: '原始总结',
     sessionIds: ['session-a'],
   })
@@ -45,14 +45,14 @@ test('moving onto an existing workspace summary before the same display date is 
   const first = insertEntry({
     sourceDate: '2026-12-06',
     displayDate: '2026-12-06',
-    workspace: '02_fastRua',
+    workspace: 'project-b',
     summary: '第一天',
     sessionIds: ['session-b'],
   })
   const second = insertEntry({
     sourceDate: '2026-12-07',
     displayDate: '2026-12-07',
-    workspace: '02_fastRua',
+    workspace: 'project-b',
     summary: '第二天',
     sessionIds: ['session-b'],
   })

@@ -44,9 +44,9 @@ GET /api/projects
   "data": {
     "projects": [
       {
-        "id": "01_3d-bbs",
-        "name": "3D-BBS 复现 / 端侧部署与性能分析",
-        "short_label": "3D-BBS",
+        "id": "project-a",
+        "name": "项目 A（显示名，来自 projects.name）",
+        "short_label": "project a",
         "color": "#2f6fed",
         "soft": "#e4edff"
       }
@@ -60,7 +60,7 @@ GET /api/projects
 ### 列表
 
 ```http
-GET /api/items?from=2026-12-01&to=2026-12-31&project=01_3d-bbs&status=待办&q=对比
+GET /api/items?from=2026-12-01&to=2026-12-31&project=project-a&status=待办&q=对比
 ```
 
 所有参数可选。
@@ -73,7 +73,7 @@ GET /api/items?from=2026-12-01&to=2026-12-31&project=01_3d-bbs&status=待办&q=�
       {
         "id": 1,
         "date": "2026-12-03",
-        "project_id": "01_3d-bbs",
+        "project_id": "project-a",
         "summary": "WSL 从零全链路复核",
         "detail": "...",
         "note": "...",
@@ -94,7 +94,7 @@ Content-Type: application/json
 
 {
   "date": "2026-12-13",
-  "project_id": "01_3d-bbs",
+  "project_id": "project-a",
   "summary": "整理性能对比表",
   "detail": "手机 vs 桌面同口径",
   "note": "来源 session-...",
@@ -174,7 +174,7 @@ Content-Type: application/json
 { "mark": false }
 ```
 
-`mark` 默认 `true`，即更新“上次检查时间”。返回 `01_Project` 下、未归档的会话。
+`mark` 默认 `true`，即更新“上次检查时间”。返回所配置工作区根目录（`WORKBENCH_PROJECT_ROOT`）下、未归档的会话。响应另含 `project_root` 与 `project_root_label`。
 
 ```json
 {
@@ -188,8 +188,8 @@ Content-Type: application/json
       {
         "id": "session-...",
         "title": "CUDA与Vulkan工程复现",
-        "workspace": "01_3d-bbs",
-        "project_id": "01_3d-bbs",
+        "workspace": "project-a",
+        "project_id": "project-a",
         "updated_at": "...",
         "has_update": true
       }
@@ -229,7 +229,7 @@ GET /api/sessions/dates?ids=session-a,session-b
   "last_item_date": "2026-12-14",
   "max_sessions": 5,
   "sessions": [
-    { "id": "session-...", "title": "复现01项目WSL环境", "workspace": "01_Project", "last_summarized_date": "2026-12-01" }
+    { "id": "session-...", "title": "示例会话", "workspace": "project-a", "last_summarized_date": "2026-12-01" }
   ],
   "last_summarized_dates": { "session-...": "2026-12-01" },
   "default_dates": ["2026-12-14", "2026-12-15", "2026-12-16"],
@@ -237,7 +237,7 @@ GET /api/sessions/dates?ids=session-a,session-b
     {
       "date": "2026-12-14",
       "sessions": [
-        { "id": "session-...", "title": "复现01项目WSL环境", "workspace": "01_Project", "message_count": 8, "new_messages": 0, "last_summarized_date": "2026-12-01" }
+        { "id": "session-...", "title": "示例会话", "workspace": "project-a", "message_count": 8, "new_messages": 0, "last_summarized_date": "2026-12-01" }
       ],
       "message_count": 8,
       "new_messages": 0,
@@ -284,13 +284,13 @@ Content-Type: application/json
   "updated_days": 1,
   "model_calls": 1,
   "timing": { "total_ms": 1980, "prepare_ms": 420, "engine_ms": 1500, "save_ms": 60 },
-  "summary": "## 2026-12-08\n\n### 01_3d-bbs\n...",
+  "summary": "## 2026-12-08\n\n### project-a\n...",
   "entries": [
     {
       "id": 12,
       "source_date": "2026-12-08",
       "display_date": "2026-12-08",
-      "workspace": "01_3d-bbs",
+      "workspace": "project-a",
       "summary": "当日工作区总结",
       "delta_summary": "本次新增总结",
       "new_messages": 2,

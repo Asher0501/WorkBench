@@ -37,6 +37,7 @@ export function loadConfig() {
     maxConcurrentCalls: Number(config.max_concurrent_calls) || 2,
     maxTokens: Number(config.api?.max_tokens) || 8192,
     jsonMode: config.api?.json_mode !== false,
+    projectLabels: config.project_labels && typeof config.project_labels === 'object' ? config.project_labels : {},
     cli: config.cli || {},
     api: config.api || {},
   }
@@ -58,6 +59,7 @@ export function summaryConfigInfo() {
     max_concurrent_calls: config.maxConcurrentCalls,
     max_tokens: config.maxTokens,
     json_mode: config.jsonMode,
+    project_labels: config.projectLabels,
     api_key_env: config.api.api_key_env || 'DEEPSEEK_API_KEY',
     api_key_configured: Boolean(process.env[config.api.api_key_env || 'DEEPSEEK_API_KEY']),
     env_path: envFilePath(),

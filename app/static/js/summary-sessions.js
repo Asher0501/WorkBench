@@ -51,7 +51,8 @@ export function initSessionDatesFlow({ state, esc, showSummary }) {
     const rows = inSummaryStep ? candidates : (onlyUpdated ? candidates.filter((session) => session.has_update) : candidates)
     sessionsCount.textContent = `显示 ${rows.length} / ${inSummaryStep ? candidates.length : data.total} 个`
     if (!rows.length) {
-      sessionsList.innerHTML = `<div class="sessions-empty">${inSummaryStep ? '所选日期没有可总结的会话' : (onlyUpdated ? '没有更新的会话' : '01_Project 下没有可显示的会话')}</div>`
+      const emptyText = inSummaryStep ? '所选日期没有可总结的会话' : (onlyUpdated ? '没有更新的会话' : `工作区根目录下没有可显示的会话（${state.sessionsData?.project_root_label || ''}）`)
+    sessionsList.innerHTML = `<div class="sessions-empty">${esc(emptyText)}</div>`
       return
     }
     sessionsList.innerHTML = rows.map((session) => {
@@ -315,7 +316,7 @@ export function initSessionDatesFlow({ state, esc, showSummary }) {
       const scopeSessions = updated.length ? updated : data.sessions
       const scope = updated.length ? 'updated' : 'all'
       if (!scopeSessions.length) {
-        window.alert('没有可总结的 DSH 会话（可能未安装 DSH、未配置 DSH_HOME，或项目目录不匹配）。\n当前无法从会话生成新总结；日历上已有总结仍可查看。')
+        window.alert(`没有可总结的 DSH 会话（可能未安装 DSH、未配置 DSH_HOME，或工作区根目录不匹配）。\n当前工作区根目录：${state.sessionsData?.project_root || '（未设置）'}\n当前无法从会话生成新总结；日历上已有总结仍可查看。`)
         return
       }
       const ids = scopeSessions.map((session) => session.id)

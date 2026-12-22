@@ -23,10 +23,10 @@ old.exec(`
   CREATE TABLE session_summaries (session_id TEXT PRIMARY KEY, last_seq INTEGER NOT NULL DEFAULT 0, last_time INTEGER, message_count INTEGER NOT NULL DEFAULT 0, summary TEXT, updated_at TEXT);
   CREATE TABLE session_day_summaries (session_id TEXT NOT NULL, date TEXT NOT NULL, last_seq INTEGER NOT NULL DEFAULT 0, last_time INTEGER, message_count INTEGER NOT NULL DEFAULT 0, summary TEXT, updated_at TEXT, PRIMARY KEY (session_id, date));
 `)
-old.prepare('INSERT INTO projects (id, name, path) VALUES (?, ?, ?)').run('01_3d-bbs', '3D-BBS', 'C:/project')
-old.prepare("INSERT INTO items (date, project_id, summary, status) VALUES (?, ?, ?, ?)").run('2026-12-14', '01_3d-bbs', '保留的事项', '已完成')
-old.prepare('INSERT INTO days (date, project_id, main_task) VALUES (?, ?, ?)').run('2026-12-13', '01_3d-bbs', '旧的一天')
-old.prepare('INSERT INTO results (date, project_id, metric, value) VALUES (?, ?, ?, ?)').run('2026-12-13', '01_3d-bbs', 'fps', '60')
+old.prepare('INSERT INTO projects (id, name, path) VALUES (?, ?, ?)').run('project-a', 'Project A', 'C:/project')
+old.prepare("INSERT INTO items (date, project_id, summary, status) VALUES (?, ?, ?, ?)").run('2026-12-14', 'project-a', '保留的事项', '已完成')
+old.prepare('INSERT INTO days (date, project_id, main_task) VALUES (?, ?, ?)').run('2026-12-13', 'project-a', '旧的一天')
+old.prepare('INSERT INTO results (date, project_id, metric, value) VALUES (?, ?, ?, ?)').run('2026-12-13', 'project-a', 'fps', '60')
 old.prepare("INSERT INTO session_summaries (session_id, last_seq, last_time, message_count, summary) VALUES ('session-old', 99, 1, 10, '旧累计总结')").run()
 old.prepare("INSERT INTO session_day_summaries (session_id, date, last_seq, last_time, message_count, summary) VALUES ('session-old', '2026-12-13', 99, 1, 10, '旧日总结')").run()
 old.close()

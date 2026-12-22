@@ -1,8 +1,9 @@
 {
   "provider": "api",
   "system": "你是一个工作记录助手。只基于用户提供的 DSH 会话内容做总结，不要编造未出现的事实。",
-  "context": "这些会话来自 01_Project 工作区，用于工作记录、周复盘和下一步排期。",
-  "plan_prompt": "请把会话总结转换成对当前事项的 CRUD 变更提案。规则：\n1. 只能使用下面列出的当前事项 ID；不要编造 ID；\n2. create 用于总结里出现、但当前没有对应事项的新工作；\n3. create 的日期必须来自对应会话的活跃日期（或已编辑的每日总结展示日期）；同一会话跨多天时按天拆成多个 create；\n4. update 只修改确实需要变化的字段，patch 里不要放未变化字段；\n5. delete 只用于明确重复或已失效的事项，并说明理由；\n6. 只输出 JSON，不要 Markdown 代码围栏，不要额外解释。\nJSON 结构：{\"summary\":\"一句话变更摘要\",\"operations\":[{\"op\":\"create\",\"item\":{\"date\":\"YYYY-MM-DD\",\"project_id\":\"01_3d-bbs\",\"summary\":\"...\",\"detail\":\"...\",\"note\":\"...\",\"status\":\"待办\"},\"reason\":\"...\",\"source_sessions\":[\"session-...\"]},{\"op\":\"update\",\"id\":1,\"patch\":{\"status\":\"进行中\"},\"reason\":\"...\"},{\"op\":\"delete\",\"id\":2,\"reason\":\"...\"}]}",
+  "context": "这些会话来自配置的工作区根目录，用于工作记录、周复盘和下一步排期。",
+  "project_labels": { "project-a": "Project A", "project-b": "Project B" },
+  "plan_prompt": "请把会话总结转换成对当前事项的 CRUD 变更提案。规则：\n1. 只能使用下面列出的当前事项 ID；不要编造 ID；\n2. create 用于总结里出现、但当前没有对应事项的新工作；\n3. create 的日期必须来自对应会话的活跃日期（或已编辑的每日总结展示日期）；同一会话跨多天时按天拆成多个 create；\n4. update 只修改确实需要变化的字段，patch 里不要放未变化字段；\n5. delete 只用于明确重复或已失效的事项，并说明理由；\n6. 只输出 JSON，不要 Markdown 代码围栏，不要额外解释。\nJSON 结构：{\"summary\":\"一句话变更摘要\",\"operations\":[{\"op\":\"create\",\"item\":{\"date\":\"YYYY-MM-DD\",\"project_id\":\"<项目ID>\",\"summary\":\"...\",\"detail\":\"...\",\"note\":\"...\",\"status\":\"待办\"},\"reason\":\"...\",\"source_sessions\":[\"session-...\"]},{\"op\":\"update\",\"id\":1,\"patch\":{\"status\":\"进行中\"},\"reason\":\"...\"},{\"op\":\"delete\",\"id\":2,\"reason\":\"...\"}]}",
   "day_prompt": "请按本地日期分组总结每天的工作。每个日期单独输出；只总结本次新增内容，不要重复上次当日总结；同时把增量合并成当日累计总结。按本地时间保留日期，不要跨天合并。",
   "max_sessions": 5,
   "max_chars_per_day": 4000,

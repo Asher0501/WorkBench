@@ -1,5 +1,5 @@
 import { readdirSync } from 'node:fs'
-import { join, relative, resolve, sep } from 'node:path'
+import { basename, join, relative, resolve, sep } from 'node:path'
 import { projectRoot, envFilePath } from './paths.mjs'
 import { loadEnvFile } from './dotenv.mjs'
 import { PROJCACHE_DIR, WORKSPACE_FILE, listSessionLogPaths, safeJson, safeStat } from './dsh-store.mjs'
@@ -36,8 +36,13 @@ function projectIdOf(cwd, workspacePath) {
   return rel.split(sep)[0] || null
 }
 
+/** 工作区根目录名，用于会话默认分组名（无 project 子目录时的 fallback）。 */
+function rootLabel() {
+  return basename(PROJECT_ROOT) || 'workspace'
+}
+
 /**
- * 扫描 DSH 会话元数据；只返回 01_Project 下的会话；归档会话隐藏。
+ * 扫描 DSH 会话元数据；只返回配置的工作区根目录下的会话；归档会话隐藏。
  */
 export function scanProjectSessions() {
   const workspaceRegistry = safeJson(WORKSPACE_FILE) || {}
@@ -109,7 +114,7 @@ export function scanProjectSessions() {
       id: sessionId,
       title: String(title).replace(/\s+/g, ' ').trim().slice(0, 200),
       cwd,
-      workspace: workspace?.title || (projectIdOf(cwd, workspace?.path) || '01_Project'),
+      workspace: workspace?.title || (projectIdOf(cwd, workspace?.path) || rootLabel()),
       project_id: projectIdOf(cwd, workspace?.path),
       archived: false,
       kind,
@@ -153,6 +158,7 @@ export function checkProjectSessions(db, { mark = true } = {}) {
     checked_at: checkedAt,
     previous_checked_at: previous,
     project_root: PROJECT_ROOT,
+    project_root_label: rootLabel(),
     total: sessions.length,
     updated: sessions.filter((session) => session.has_update).length,
     sessions,

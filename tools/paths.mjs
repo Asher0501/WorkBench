@@ -22,8 +22,9 @@ export function summaryExamplePath() {
   return join(workbenchRoot, 'config', 'summary.example.json')
 }
 
+/** 工作区根目录：会话扫描只看这个目录下的项目。默认是 Workbench 同级的 `workspace`。 */
 export function projectRoot() {
-  return fromRoot(process.env.WORKBENCH_PROJECT_ROOT, join(workbenchRoot, '..', '01_Project'))
+  return fromRoot(process.env.WORKBENCH_PROJECT_ROOT, join(workbenchRoot, '..', 'workspace'))
 }
 
 export function dshRoot() {

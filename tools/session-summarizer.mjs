@@ -85,7 +85,7 @@ export async function planSessions({ db, ids, summary } = {}) {
   const allSessions = scanProjectSessions()
   const byId = new Map(allSessions.map((session) => [session.id, session]))
   const selected = [...new Set(ids)].map((id) => byId.get(id)).filter(Boolean)
-  if (selected.length !== ids.length) throw new Error('包含不存在、已归档或不在 01_Project 的会话')
+  if (selected.length !== ids.length) throw new Error('包含不存在、已归档或不在所配置工作区根目录下的会话')
 
   const currentItems = listItems(db)
   const currentSnapshot = itemSnapshot(currentItems)

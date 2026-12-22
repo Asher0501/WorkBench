@@ -52,7 +52,7 @@ function buildPrompt(config, groups) {
     blocks,
     '[输出格式]',
     '只输出 JSON，不要 Markdown 代码围栏，不要额外解释。结构：',
-    '{"days":[{"date":"YYYY-MM-DD","workspaces":[{"workspace":"01_3d-bbs","summary":"该工作区该日期累计总结","delta_summary":"增量时返回本次新增总结"}]}]}',
+    '{"days":[{"date":"YYYY-MM-DD","workspaces":[{"workspace":"<工作区名>","summary":"该工作区该日期累计总结","delta_summary":"增量时返回本次新增总结"}]}]}',
   ].filter(Boolean).join('\n\n')
 }
 
