@@ -201,7 +201,7 @@ const content = document.getElementById('content')
       state.daySummaryMarks = marks.marks || {}
       render()
     } catch (error) {
-      content.innerHTML = `<div class="empty-state">读取失败：${esc(error.message)}<br><br>检查服务是否在运行：<br><code>npm start</code>（在 00_Workbench 目录）</div>`
+      content.innerHTML = `<div class="empty-state">读取失败：${esc(error.message)}<br><br>检查服务是否在运行：<br><code>npm start</code>（在 02_Playground/00_workbench 目录）</div>`
     }
   }
 
